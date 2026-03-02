@@ -2,96 +2,129 @@
 <html>
 <head>
 <title>Sri Venkateshwara Tiffins</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body { font-family: Arial; margin:0; background:#f5f5f5; text-align:center; }
-header { background:#8B0000; color:white; padding:20px; }
-section { padding:20px; }
-button { padding:8px 15px; margin:5px; cursor:pointer; }
+body { font-family: Arial; margin:0; background:#f4f4f4; text-align:center; }
+header { background:#800000; color:white; padding:15px; }
+button { padding:8px 15px; margin:5px; cursor:pointer; border:none; background:#800000; color:white; }
 input { padding:8px; width:250px; margin:5px; }
 .token {
-    border:2px dashed black;
-    width:300px;
-    margin:20px auto;
-    padding:15px;
-    background:white;
+    width:220px;
+    margin:10px auto;
+    padding:10px;
+    font-size:14px;
 }
 #adminPanel { display:none; }
-footer { background:#333; color:white; padding:10px; margin-top:30px; }
+
+@media print {
+    body * { visibility:hidden; }
+    .token, .token * { visibility:visible; }
+    .token { position:absolute; left:0; top:0; width:58mm; }
+}
 </style>
 </head>
 
 <body>
 
 <header>
-<h1>Sri Venkateshwara Tiffins</h1>
+<h2>🛕 Sri Venkateshwara Tiffins</h2>
 <p>Fresh & Traditional Tiffins</p>
 </header>
 
-<section>
-<h2>Our Menu</h2>
-<p>Idly - ₹30</p>
-<p>Dosa - ₹40</p>
-<p>Puri - ₹35</p>
-<p>Upma - ₹30</p>
-</section>
-
-<section>
-<h2>Admin Login</h2>
+<h3>Admin Login</h3>
 <div id="login">
-<input type="password" id="password" placeholder="Enter Admin Password">
+<input type="password" id="password" placeholder="Enter Password">
 <br>
 <button onclick="login()">Login</button>
 <p id="error" style="color:red;"></p>
 </div>
 
 <div id="adminPanel">
+
 <h3>Token Generator</h3>
-<input type="text" id="items" placeholder="Enter Items (Eg: 2 Idly, 1 Dosa)">
+<input type="text" id="items" placeholder="Enter Items (Eg: 2 Idly)">
+<input type="number" id="amount" placeholder="Total Amount ₹">
 <br>
 <button onclick="generateToken()">Generate Token</button>
-<div id="tokenArea"></div>
-</div>
-</section>
+<button onclick="logout()">Logout</button>
 
-<footer>
-<p>© 2026 Sri Venkateshwara Tiffins</p>
-</footer>
+<h3>Daily Report</h3>
+<p>Total Tokens Today: <span id="totalTokens">0</span></p>
+<p>Total Sales Today: ₹<span id="totalSales">0</span></p>
+
+<div id="tokenArea"></div>
+
+</div>
 
 <script>
 
-const adminPassword = "svt@2026";  // 🔐 Change password if needed
+const adminPassword = "svt@2026";
 
-function login() {
-    let entered = document.getElementById("password").value;
-    if (entered === adminPassword) {
-        document.getElementById("login").style.display = "none";
-        document.getElementById("adminPanel").style.display = "block";
-    } else {
-        document.getElementById("error").innerText = "Wrong Password!";
-    }
+function login(){
+let entered=document.getElementById("password").value;
+if(entered===adminPassword){
+document.getElementById("login").style.display="none";
+document.getElementById("adminPanel").style.display="block";
+}
+else{
+document.getElementById("error").innerText="Wrong Password!";
+}
 }
 
-let tokenNumber = localStorage.getItem("svt_token") || 100;
+function logout(){
+location.reload();
+}
 
-function generateToken() {
-    tokenNumber++;
-    localStorage.setItem("svt_token", tokenNumber);
+let today = new Date().toLocaleDateString();
+let savedDate = localStorage.getItem("svt_date");
 
-    let items = document.getElementById("items").value;
-    let now = new Date();
+if(savedDate !== today){
+localStorage.setItem("svt_token",0);
+localStorage.setItem("svt_sales",0);
+localStorage.setItem("svt_count",0);
+localStorage.setItem("svt_date",today);
+}
 
-    let tokenHTML = `
-    <div class="token">
-        <h3>Sri Venkateshwara Tiffins</h3>
-        <p><b>Token No:</b> ${tokenNumber}</p>
-        <p>${now.toLocaleDateString()} ${now.toLocaleTimeString()}</p>
-        <p><b>Items:</b><br>${items}</p>
-        <p>Thank You 🙏</p>
-    </div>
-    <button onclick="window.print()">Print Token</button>
-    `;
+let tokenNumber = parseInt(localStorage.getItem("svt_token")) || 0;
+let totalSales = parseInt(localStorage.getItem("svt_sales")) || 0;
+let totalCount = parseInt(localStorage.getItem("svt_count")) || 0;
 
-    document.getElementById("tokenArea").innerHTML = tokenHTML;
+updateReport();
+
+function generateToken(){
+tokenNumber++;
+totalCount++;
+
+let items=document.getElementById("items").value;
+let amount=parseInt(document.getElementById("amount").value) || 0;
+totalSales+=amount;
+
+localStorage.setItem("svt_token",tokenNumber);
+localStorage.setItem("svt_sales",totalSales);
+localStorage.setItem("svt_count",totalCount);
+
+updateReport();
+
+let now=new Date();
+
+let tokenHTML=`
+<div class="token">
+<b>Sri Venkateshwara Tiffins</b><br>
+Token No: ${tokenNumber}<br>
+${now.toLocaleDateString()} ${now.toLocaleTimeString()}<br>
+Items: ${items}<br>
+Amount: ₹${amount}<br>
+Thank You 🙏
+</div>
+<button onclick="window.print()">Print</button>
+`;
+
+document.getElementById("tokenArea").innerHTML=tokenHTML;
+}
+
+function updateReport(){
+document.getElementById("totalTokens").innerText=totalCount;
+document.getElementById("totalSales").innerText=totalSales;
 }
 
 </script>
